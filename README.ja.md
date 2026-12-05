@@ -10,7 +10,7 @@ Claude Code のスキルを一元管理 -- 自作の技術スタック規範 + �
 
 ## 収録スキル
 
-> 自作 20 個 (`skills/`) + 外部収録 24 個 (`external/`)。外部スキルは毎日上流から自動同期。
+> 自作 20 個 (`skills/`) + 外部収録 7 個 (`external/`)。外部スキルは毎日上流から自動同期。
 
 ### 自作 (`skills/`)
 
@@ -41,24 +41,14 @@ Claude Code のスキルを一元管理 -- 自作の技術スタック規範 + �
 
 | スキル | 説明 | ソース |
 |--------|------|--------|
-| **react-best-practices** | React / Next.js パフォーマンス最適化 | vercel-labs/agent-skills |
 | **vercel-optimize** | Vercel のコスト・性能最適化監査（本番メトリクス基準） | vercel-labs/agent-skills |
-| **deploy-to-vercel** | アプリを Vercel にデプロイ | vercel-labs/agent-skills |
 | **agent-browser** | ブラウザ自動化 CLI (200以上のコマンド) | vercel-labs/agent-browser |
-| **mcp-builder** | 高品質な MCP サーバー構築 | anthropics/skills |
-| **skill-creator** | skill の作成 / 改善 / 評価 | anthropics/skills |
-| **claude-api** | Claude API 利用ガイド | anthropics/skills |
 
 ### UI/UX・デザイン
 
 | スキル | 説明 | ソース |
 |--------|------|--------|
 | **frontend-design** | AI っぽさを排除したフロントエンドデザイン | anthropics/skills |
-| **canvas-design** | デザイン哲学で PNG / PDF ビジュアル作成 | anthropics/skills |
-| **brand-guidelines** | Anthropic 公式ブランドカラーとフォント適用 | anthropics/skills |
-| **theme-factory** | テーマで artifact をスタイリング (10 プリセット) | anthropics/skills |
-| **web-artifacts-builder** | 複数コンポーネントの claude.ai HTML artifact 構築 | anthropics/skills |
-| **algorithmic-art** | p5.js でアルゴリズムアート | anthropics/skills |
 
 ### テスト
 
@@ -70,36 +60,9 @@ Claude Code のスキルを一元管理 -- 自作の技術スタック規範 + �
 
 | スキル | 説明 | ソース |
 |--------|------|--------|
-| **sentry-security-review** | Sentry 規約コミット + セキュリティレビュー | getsentry/skills |
 | **cloudflare-security-audit** | マルチエージェント編成型ペネトレーション監査 (偵察 / 攻撃クラス / 検証レポート) | cloudflare/security-audit-skill |
-
-### ドキュメント処理
-
-| スキル | 説明 | ソース |
-|--------|------|--------|
-| **docx** | Word 文書の作成 / 読取 / 編集 | anthropics/skills |
-| **pdf** | PDF 処理 (読取 / 結合 / 抽出) | anthropics/skills |
-| **pptx** | プレゼンの作成 / 編集 | anthropics/skills |
-| **xlsx** | スプレッドシートの作成 / 編集 | anthropics/skills |
-
-### ライティング・コンテンツ
-
-| スキル | 説明 | ソース |
-|--------|------|--------|
-| **doc-coauthoring** | 構造化ドキュメント共同執筆 | anthropics/skills |
-| **internal-comms** | 社内コミュニケーション文書 (状況報告 / 経営層向け) | anthropics/skills |
-
-### 動画 / アニメーション
-
-| スキル | 説明 | ソース |
-|--------|------|--------|
-| **slack-gif-creator** | Slack 最適化アニメ GIF | anthropics/skills |
-
-### データベース
-
-| スキル | 説明 | ソース |
-|--------|------|--------|
-| **neon-skills** | Neon serverless ドライバ設定 (6 サブ skill) | neondatabase/ai-rules |
+| **gha-security-review** | GitHub Actions ワークフローのセキュリティレビュー (pwn request / 式インジェクション / 認証情報窃取) | getsentry/skills |
+| **secret-serialization** | シリアライズ・ログ・エラーレポート経由のシークレット漏洩検出 (Python / JS / TS) | getsentry/skills |
 
 ## pi.dev 設定 (`pi-agent/`)
 
@@ -152,9 +115,8 @@ SeiKai Kyo
 
 外部スキルは各オープンソースコミュニティ由来、ライセンスは各ソースに準拠。主なソース：
 
-- [Anthropic](https://github.com/anthropics/skills) -- 公式 skills（ドキュメント処理 / デザイン / mcp-builder など）
-- [Vercel Labs](https://github.com/vercel-labs) -- react-best-practices, agent-browser, deploy-to-vercel, vercel-optimize
-- [Neon](https://github.com/neondatabase) -- neon-skills
+- [Anthropic](https://github.com/anthropics/skills) -- frontend-design, webapp-testing
+- [Vercel Labs](https://github.com/vercel-labs) -- agent-browser, vercel-optimize
 - [Cloudflare](https://github.com/cloudflare/security-audit-skill) -- cloudflare-security-audit
-- [Sentry](https://github.com/getsentry/skills) -- sentry-security-review
+- [Sentry](https://github.com/getsentry/skills) -- gha-security-review, secret-serialization
 - 自作スキルのうち改作・取り込み元：nextlevelbuilder/ui-ux-pro-max-skill (MIT)、everything-claude-code (MIT)、tGD (Apache-2.0)

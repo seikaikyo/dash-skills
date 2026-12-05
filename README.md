@@ -10,7 +10,7 @@
 
 ## 包含的 Skills
 
-> 自建 20 個 (`skills/`) + 外部收錄 24 個 (`external/`)。外部 skill 每日從上游自動同步。
+> 自建 20 個 (`skills/`) + 外部收錄 7 個 (`external/`)。外部 skill 每日從上游自動同步。
 
 ### 自建 Skills (`skills/`)
 
@@ -41,24 +41,14 @@
 
 | Skill | 描述 | 來源 |
 |-------|------|------|
-| **react-best-practices** | React / Next.js 效能優化指南 | vercel-labs/agent-skills |
 | **vercel-optimize** | Vercel 成本與效能優化審查（以正式環境 metrics 為準） | vercel-labs/agent-skills |
-| **deploy-to-vercel** | 部署應用到 Vercel | vercel-labs/agent-skills |
 | **agent-browser** | 瀏覽器自動化 CLI (200+ 指令) | vercel-labs/agent-browser |
-| **mcp-builder** | 建立高品質 MCP server | anthropics/skills |
-| **skill-creator** | 建立 / 改進 / 評測 skill | anthropics/skills |
-| **claude-api** | Claude API 使用指南 | anthropics/skills |
 
 ### UI/UX 與設計
 
 | Skill | 描述 | 來源 |
 |-------|------|------|
 | **frontend-design** | 反 AI 罐頭風格的前端設計 | anthropics/skills |
-| **canvas-design** | 用設計哲學做 PNG / PDF 視覺作品 | anthropics/skills |
-| **brand-guidelines** | 套用 Anthropic 官方品牌色彩與字型 | anthropics/skills |
-| **theme-factory** | 用主題為 artifact 上樣式 (10 種預設) | anthropics/skills |
-| **web-artifacts-builder** | 建立多元件 claude.ai HTML artifact | anthropics/skills |
-| **algorithmic-art** | 用 p5.js 做演算法藝術 | anthropics/skills |
 
 ### 測試
 
@@ -70,36 +60,9 @@
 
 | Skill | 描述 | 來源 |
 |-------|------|------|
-| **sentry-security-review** | Sentry 慣例 commit + 安全審查 | getsentry/skills |
 | **cloudflare-security-audit** | 多 agent 編排式滲透審計 (偵察 / 攻擊類別 / 驗證報告) | cloudflare/security-audit-skill |
-
-### 文件處理
-
-| Skill | 描述 | 來源 |
-|-------|------|------|
-| **docx** | 建立 / 讀取 / 編輯 Word 文件 | anthropics/skills |
-| **pdf** | 處理 PDF (讀取 / 合併 / 提取) | anthropics/skills |
-| **pptx** | 建立 / 編輯簡報 | anthropics/skills |
-| **xlsx** | 建立 / 編輯試算表 | anthropics/skills |
-
-### 寫作與內容
-
-| Skill | 描述 | 來源 |
-|-------|------|------|
-| **doc-coauthoring** | 結構化文件協作流程 | anthropics/skills |
-| **internal-comms** | 內部溝通文件 (狀態報告 / 領導層更新) | anthropics/skills |
-
-### 影片 / 動畫
-
-| Skill | 描述 | 來源 |
-|-------|------|------|
-| **slack-gif-creator** | 製作 Slack 最佳化的動態 GIF | anthropics/skills |
-
-### 資料庫
-
-| Skill | 描述 | 來源 |
-|-------|------|------|
-| **neon-skills** | Neon serverless 驅動配置 (6 個子 skill) | neondatabase/ai-rules |
+| **gha-security-review** | GitHub Actions 工作流程資安審查 (pwn request / 表達式注入 / 憑證外流) | getsentry/skills |
+| **secret-serialization** | 找金鑰經由序列化、log、錯誤回報外流 (Python / JS / TS) | getsentry/skills |
 
 ## pi.dev 配置 (`pi-agent/`)
 
@@ -167,9 +130,8 @@ SeiKai Kyo (許正解)
 
 外部 skill 來自各開源社群,授權依各來源。主要來源:
 
-- [Anthropic](https://github.com/anthropics/skills) -- 官方 skills(文件處理 / 設計 / mcp-builder 等)
-- [Vercel Labs](https://github.com/vercel-labs) -- react-best-practices, agent-browser, deploy-to-vercel, vercel-optimize
-- [Neon](https://github.com/neondatabase) -- neon-skills
+- [Anthropic](https://github.com/anthropics/skills) -- frontend-design, webapp-testing
+- [Vercel Labs](https://github.com/vercel-labs) -- agent-browser, vercel-optimize
 - [Cloudflare](https://github.com/cloudflare/security-audit-skill) -- cloudflare-security-audit
-- [Sentry](https://github.com/getsentry/skills) -- sentry-security-review
+- [Sentry](https://github.com/getsentry/skills) -- gha-security-review, secret-serialization
 - 自建 skill 中改寫或內化的來源：nextlevelbuilder/ui-ux-pro-max-skill (MIT)、everything-claude-code (MIT)、tGD (Apache-2.0)

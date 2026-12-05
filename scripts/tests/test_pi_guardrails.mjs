@@ -164,7 +164,7 @@ test('settings 範本只列出存在的 skill 目錄,不含 iterate-pr', () => {
   for (const p of paths) {
     const dir = join(ROOT, p)
     assert.ok(existsSync(dir), `${p} 不存在`)
-    if (p.startsWith('external/')) assert.ok(existsSync(join(dir, 'SKILL.md')) || p === 'external/neon-skills', `${p} 沒有 SKILL.md`)
+    if (p.startsWith('external/')) assert.ok(existsSync(join(dir, 'SKILL.md')), `${p} 沒有 SKILL.md`)
   }
   assert.ok(!paths.some((p) => p.includes('sentry-security-review') && p !== 'external/sentry-security-review/security-review'))
 })

@@ -198,22 +198,23 @@ class SyncCopyTest(unittest.TestCase):
 
     def test_fixed_name_link_source_is_not_read(self):
         secret = self.outside_file("secret.txt", "local secret\n")
-        self.put("skills/SKILL.md", "# s\n")
+        self.put("skills/gha-security-review/SKILL.md", "# s\n")
+        self.put("skills/secret-serialization/SKILL.md", "# s\n")
         os.symlink(secret, os.path.join(self.upstream, "LICENSE"))
-        self.sync("sentry-security-review")
-        lic = self.collection("sentry-security-review", "LICENSE")
+        self.sync("sentry-skills")
+        lic = self.collection("gha-security-review", "LICENSE")
         self.assertFalse(os.path.exists(lic) and not os.path.islink(lic)
                          and open(lic).read() == "local secret\n")
 
     def test_linked_source_directory_is_refused(self):
-        os.makedirs(os.path.join(self.outside, "skills"))
-        with open(os.path.join(self.outside, "skills", "SKILL.md"), "w") as f:
+        os.makedirs(os.path.join(self.outside, "skills", "gha-security-review"))
+        with open(os.path.join(self.outside, "skills", "gha-security-review", "SKILL.md"), "w") as f:
             f.write("outside content\n")
         os.makedirs(self.upstream)
         os.symlink(os.path.join(self.outside, "skills"), os.path.join(self.upstream, "skills"))
-        out = self.sync("sentry-security-review")
+        out = self.sync("sentry-skills")
         self.assertIn("狀態: 失敗", out)
-        self.assertFalse(os.path.exists(self.collection("sentry-security-review", "SKILL.md")))
+        self.assertFalse(os.path.exists(self.collection("gha-security-review", "SKILL.md")))
 
     def test_linked_skill_md_is_refused(self):
         secret = self.outside_file("secret.md", "---\nname: security-audit\n---\nlocal secret\n")
@@ -234,6 +235,18 @@ class SyncCopyTest(unittest.TestCase):
         with open(self.collection("cloudflare-security-audit", "SKILL.md")) as f:
             self.assertIn("name: cloudflare-security-audit", f.read())
         self.assertTrue(os.path.isfile(self.collection("cloudflare-security-audit", "LICENSE")))
+
+    def test_sentry_skills_sync_as_separate_dirs(self):
+        self.put("skills/gha-security-review/SKILL.md", "---\nname: gha-security-review\n---\n")
+        self.put("skills/secret-serialization/SKILL.md", "---\nname: secret-serialization\n---\n")
+        self.put("skills/commit/SKILL.md", "---\nname: commit\n---\n")
+        self.put("LICENSE", "l\n")
+        out = self.sync("sentry-skills")
+        self.assertIn("狀態: 已更新", out)
+        for name in ("gha-security-review", "secret-serialization"):
+            self.assertTrue(os.path.isfile(self.collection(name, "SKILL.md")), out)
+            self.assertTrue(os.path.isfile(self.collection(name, "LICENSE")), out)
+        self.assertFalse(os.path.exists(os.path.join(self.repo, "external", "commit")))
 
 
 # 假的同步腳本：在暫存目錄裡改一個檔、刪一個檔、加一個集合內連結、寫同步失敗清單，

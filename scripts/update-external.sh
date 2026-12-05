@@ -40,35 +40,6 @@ _copy_plain() {
     cp -P -- "$from" "$to"
 }
 
-# 函數：更新 react-best-practices
-update_react_best_practices() {
-    local skill_dir="$EXTERNAL_DIR/react-best-practices"
-    local temp_dir=$(mktemp -d)
-    local branch="main"
-    local repo="vercel-labs/agent-skills"
-
-    echo "更新: react-best-practices"
-    echo "  來源: https://github.com/$repo/tree/$branch"
-
-    cd "$temp_dir"
-    git clone --depth 1 --filter=blob:none --sparse \
-        "https://github.com/$repo.git" \
-        --branch "$branch" repo 2>/dev/null
-
-    cd repo
-    git sparse-checkout set skills/react-best-practices 2>/dev/null
-
-    if _src_dir_ok "skills/react-best-practices"; then
-        rm -rf "$skill_dir"
-        cp -RP skills/react-best-practices "$skill_dir"
-        echo "  狀態: 已更新"
-    else
-        echo "  狀態: 失敗"
-    fi
-
-    rm -rf "$temp_dir"
-}
-
 # 函數：更新 agent-browser
 update_agent_browser() {
     local skill_dir="$EXTERNAL_DIR/agent-browser"
@@ -92,6 +63,7 @@ update_agent_browser() {
     if _src_dir_ok "skills/agent-browser"; then
         rm -rf "$skill_dir"
         cp -RP skills/agent-browser "$skill_dir"
+        _copy_plain LICENSE "$skill_dir/LICENSE"
         echo "  狀態: 已更新"
     else
         echo "  狀態: 失敗"
@@ -102,34 +74,6 @@ update_agent_browser() {
 
 # web-design-guidelines 不再同步（2026-11-10）：上游 SKILL.md 只是空殼，每次執行都叫 agent 用 WebFetch
 # 抓遠端規則並照做，真正的指令不經過同步閘門。改為自建 skills/web-design-guidelines（靜態規則）。
-
-# 函數：更新 neon-skills
-update_neon_skills() {
-    local skill_dir="$EXTERNAL_DIR/neon-skills"
-    local temp_dir=$(mktemp -d)
-    local repo="neondatabase/ai-rules"
-
-    echo "更新: neon-skills (6 skills)"
-    echo "  來源: https://github.com/$repo"
-
-    cd "$temp_dir"
-    git clone --depth 1 "https://github.com/$repo.git" repo 2>/dev/null
-
-    if _src_dir_ok "repo/neon-plugin/skills"; then
-        rm -rf "$skill_dir"
-        mkdir -p "$skill_dir"
-        cp -RP repo/neon-plugin/skills/* "$skill_dir/"
-        echo "  狀態: 已更新"
-        echo "  包含:"
-        ls -1 "$skill_dir" | while read s; do
-            echo "    - $s"
-        done
-    else
-        echo "  狀態: 失敗"
-    fi
-
-    rm -rf "$temp_dir"
-}
 
 
 # 通用函數：更新 anthropics/skills repo 中的 skill
@@ -166,51 +110,9 @@ _update_anthropic_skill() {
 # 函數：更新 frontend-design (Anthropic 官方)
 update_frontend_design() { _update_anthropic_skill "frontend-design"; }
 
-# 函數：更新 canvas-design (Anthropic 官方 - 視覺設計/海報/藝術品)
-update_canvas_design() { _update_anthropic_skill "canvas-design"; }
-
-# 函數：更新 pdf (Anthropic 官方 - PDF 讀寫/合併/分割/OCR)
-update_pdf() { _update_anthropic_skill "pdf"; }
-
-# 函數：更新 docx (Anthropic 官方 - Word 文件讀寫編輯)
-update_docx() { _update_anthropic_skill "docx"; }
-
-# 函數：更新 xlsx (Anthropic 官方 - Excel 讀寫格式化)
-update_xlsx() { _update_anthropic_skill "xlsx"; }
-
-# 函數：更新 pptx (Anthropic 官方 - PowerPoint 簡報製作)
-update_pptx() { _update_anthropic_skill "pptx"; }
-
-# 函數：更新 mcp-builder (Anthropic 官方 - MCP server 建置指南)
-update_mcp_builder() { _update_anthropic_skill "mcp-builder"; }
-
-# 函數：更新 skill-creator (Anthropic 官方 - Skill 建置/測試/迭代)
-update_skill_creator() { _update_anthropic_skill "skill-creator"; }
-
 # 函數：更新 webapp-testing (Anthropic 官方 - Playwright 前端測試)
 update_webapp_testing() { _update_anthropic_skill "webapp-testing"; }
 
-
-# 函數：更新 theme-factory (Anthropic 官方 - 文件/簡報主題工廠)
-update_theme_factory() { _update_anthropic_skill "theme-factory"; }
-
-# 函數：更新 claude-api (Anthropic 官方 - Claude API/SDK 開發指南，含 7 種語言範例)
-update_claude_api() { _update_anthropic_skill "claude-api"; }
-
-# 函數：更新 brand-guidelines (Anthropic 官方 - 品牌指引)
-update_brand_guidelines() { _update_anthropic_skill "brand-guidelines"; }
-
-# 函數：更新 web-artifacts-builder (Anthropic 官方 - 單檔互動 demo 建置)
-update_web_artifacts_builder() { _update_anthropic_skill "web-artifacts-builder"; }
-
-# 函數：更新 algorithmic-art (Anthropic 官方 - p5.js 演算法藝術)
-update_algorithmic_art() { _update_anthropic_skill "algorithmic-art"; }
-
-# 函數：更新 internal-comms (Anthropic 官方 - 內部溝通文件)
-update_internal_comms() { _update_anthropic_skill "internal-comms"; }
-
-# 函數：更新 slack-gif-creator (Anthropic 官方 - Slack 動畫 GIF 製作)
-update_slack_gif_creator() { _update_anthropic_skill "slack-gif-creator"; }
 
 
 # 通用函數：更新 vercel-labs/agent-skills 指定 branch + skills 子目錄
@@ -248,19 +150,11 @@ _update_vercel_agent_skill() {
     rm -rf "$temp_dir"
 }
 
-# 函數：更新 deploy-to-vercel (Vercel 部署 skill)
-update_deploy_to_vercel() {
-    _update_vercel_agent_skill "deploy-to-vercel" "main"
-}
-
 # 函數：更新 vercel-optimize (Vercel 官方，以 metrics 為準的成本與效能優化審查)
 update_vercel_optimize() {
     _update_vercel_agent_skill "vercel-optimize" "main"
 }
 
-
-# 函數：更新 doc-coauthoring (Anthropic 官方)
-update_doc_coauthoring() { _update_anthropic_skill "doc-coauthoring"; }
 
 
 # === 安全 / 資安類 Skills ===
@@ -308,13 +202,16 @@ update_cloudflare_security_audit() {
     rm -rf "$temp_dir"
 }
 
-# 函數：更新 sentry-security-review (Sentry 官方 security review)
-update_sentry_security_review() {
-    local skill_dir="$EXTERNAL_DIR/sentry-security-review"
+
+# 函數：更新 Sentry 官方的兩個資安 skill（gha-security-review、secret-serialization）
+# 2026-12-05 起不再整包收 getsentry/skills：整包放進同一個目錄會多一層，Claude Code 載入不到，
+# 其餘子 skill 多半是 Sentry 內部流程。只抓這兩個，各自放成獨立目錄並附上游 LICENSE。
+update_sentry_skills() {
     local temp_dir=$(mktemp -d)
     local repo="getsentry/skills"
+    local name ok=1
 
-    echo "更新: sentry-security-review (Sentry 官方)"
+    echo "更新: gha-security-review、secret-serialization (Sentry 官方)"
     echo "  來源: https://github.com/$repo"
 
     cd "$temp_dir"
@@ -324,16 +221,21 @@ update_sentry_security_review() {
         return 0
     fi
 
-    # 2026-10 上游把 skills 從 plugins/sentry-skills/skills/ 移到根目錄 skills/。
-    local src="repo/skills"
-    if _src_dir_ok "$src" && [ -n "$(ls -A "$src" 2>/dev/null)" ]; then
-        rm -rf "$skill_dir"
-        mkdir -p "$skill_dir"
-        cp -RP "$src/." "$skill_dir/"
-        _copy_plain repo/LICENSE "$skill_dir/LICENSE"
+    for name in gha-security-review secret-serialization; do
+        local src="repo/skills/$name"
+        if _src_dir_ok "$src" && [ -f "$src/SKILL.md" ] && [ ! -L "$src/SKILL.md" ]; then
+            rm -rf "$EXTERNAL_DIR/$name"
+            cp -RP "$src" "$EXTERNAL_DIR/$name"
+            _copy_plain repo/LICENSE "$EXTERNAL_DIR/$name/LICENSE"
+        else
+            ok=0
+            echo "  找不到 $src/SKILL.md"
+        fi
+    done
+    if [ "$ok" -eq 1 ]; then
         echo "  狀態: 已更新"
     else
-        echo "  狀態: 失敗（上游結構改變，找不到 $src/，需更新同步函數）"
+        echo "  狀態: 失敗（上游結構改變，需更新同步函數）"
     fi
 
     rm -rf "$temp_dir"
@@ -345,36 +247,15 @@ show_available() {
     echo "可用的外部 Skills:"
     echo ""
     echo "  開發類:"
-    echo "  - react-best-practices    (Vercel Labs)"
     echo "  - agent-browser           (Vercel Labs)"
-    echo "  - neon-skills             (Neon Database, 6 skills)"
     echo "  - frontend-design         (Anthropic 官方, 前端設計)"
-    echo "  - canvas-design           (Anthropic 官方, 視覺設計/海報/藝術品)"
-    echo "  - pdf                     (Anthropic 官方, PDF 讀寫/合併/OCR)"
-    echo "  - docx                    (Anthropic 官方, Word 文件讀寫)"
-    echo "  - xlsx                    (Anthropic 官方, Excel 讀寫格式化)"
-    echo "  - pptx                    (Anthropic 官方, PowerPoint 簡報)"
-    echo "  - mcp-builder             (Anthropic 官方, MCP server 建置)"
-    echo "  - skill-creator           (Anthropic 官方, Skill 建置/測試)"
     echo "  - webapp-testing          (Anthropic 官方, Playwright 前端測試)"
-    echo "  - theme-factory           (Anthropic 官方, 文件/簡報主題工廠)"
-    echo "  - claude-api              (Anthropic 官方, Claude API/SDK 7 語言範例)"
-    echo "  - brand-guidelines        (Anthropic 官方, 品牌指引)"
-    echo "  - web-artifacts-builder   (Anthropic 官方, 單檔互動 demo)"
-    echo "  - algorithmic-art         (Anthropic 官方, p5.js 演算法藝術)"
-    echo "  - internal-comms          (Anthropic 官方, 內部溝通文件)"
-    echo "  - slack-gif-creator       (Anthropic 官方, Slack 動畫 GIF)"
-    echo "  - deploy-to-vercel        (Vercel Labs, Vercel 部署)"
     echo "  - vercel-optimize         (Vercel Labs, 成本與效能優化審查)"
     echo ""
     echo "  安全 / 資安類:"
     echo "  - cloudflare-security-audit  (Cloudflare, 多 agent 編排式滲透審計)"
-    echo "  - sentry-security-review     (Sentry 官方, security code review)"
-    echo ""
-    echo "  影片製作類:"
-    echo ""
-    echo "  寫作 / 敘事類:"
-    echo "  - doc-coauthoring         (Anthropic 官方, 文件共筆)"
+    echo "  - gha-security-review        (Sentry 官方, GitHub Actions 工作流程資安審查)"
+    echo "  - secret-serialization       (Sentry 官方, 金鑰經序列化與 log 外流)"
     echo ""
 }
 
@@ -386,30 +267,12 @@ if [ $# -eq 0 ]; then
     trap 'rm -rf "$LOG_DIR"' EXIT
 
     all_updates=(
-        update_react_best_practices
         update_agent_browser
-        update_neon_skills
         update_frontend_design
-        update_doc_coauthoring
         update_cloudflare_security_audit
-        update_sentry_security_review
-        update_canvas_design
-        update_pdf
-        update_docx
-        update_xlsx
-        update_pptx
-        update_mcp_builder
-        update_skill_creator
         update_webapp_testing
-        update_theme_factory
-        update_claude_api
-        update_brand_guidelines
-        update_web_artifacts_builder
-        update_deploy_to_vercel
         update_vercel_optimize
-        update_algorithmic_art
-        update_internal_comms
-        update_slack_gif_creator
+        update_sentry_skills
     )
 
     total=${#all_updates[@]}
@@ -521,77 +384,23 @@ else
     # 有參數，更新指定的
     for skill in "$@"; do
         case "$skill" in
-            "react-best-practices")
-                update_react_best_practices
-                ;;
             "agent-browser")
                 update_agent_browser
-                ;;
-            "neon-skills"|"neon")
-                update_neon_skills
-                ;;
-            "doc-coauthoring"|"doc")
-                update_doc_coauthoring
                 ;;
             "cloudflare-security-audit"|"cf-audit"|"cloudflare-audit")
                 update_cloudflare_security_audit
                 ;;
-            "sentry-security-review"|"sentry-review")
-                update_sentry_security_review
+            "sentry-skills"|"gha-security-review"|"secret-serialization")
+                update_sentry_skills
                 ;;
             "frontend-design"|"frontend")
                 update_frontend_design
                 ;;
-            "canvas-design"|"canvas")
-                update_canvas_design
-                ;;
-            "pdf")
-                update_pdf
-                ;;
-            "docx"|"word")
-                update_docx
-                ;;
-            "xlsx"|"excel")
-                update_xlsx
-                ;;
-            "pptx"|"powerpoint"|"ppt")
-                update_pptx
-                ;;
-            "mcp-builder"|"mcp")
-                update_mcp_builder
-                ;;
-            "skill-creator"|"skill")
-                update_skill_creator
-                ;;
             "webapp-testing"|"playwright")
                 update_webapp_testing
                 ;;
-            "theme-factory"|"theme")
-                update_theme_factory
-                ;;
-            "claude-api"|"api")
-                update_claude_api
-                ;;
-            "brand-guidelines"|"brand")
-                update_brand_guidelines
-                ;;
-            "web-artifacts-builder"|"artifacts")
-                update_web_artifacts_builder
-                ;;
-            "deploy-to-vercel"|"deploy")
-                update_deploy_to_vercel
-                ;;
             "vercel-optimize"|"optimize")
                 update_vercel_optimize
-                ;;
-            "algorithmic-art"|"algo-art")
-                update_algorithmic_art
-                ;;
-            "internal-comms"|"comms")
-                update_internal_comms
-                ;;
-            "slack-gif-creator"|"slack-gif"|"gif")
-                update_slack_gif_creator
                 ;;
             *)
                 echo "警告: 未知的 skill: $skill"

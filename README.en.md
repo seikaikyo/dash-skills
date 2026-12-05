@@ -10,7 +10,7 @@ Centralized management of Claude Code Skills -- custom tech-stack standards + cu
 
 ## Included Skills
 
-> 20 custom (`skills/`) + 24 external (`external/`). External skills auto-sync daily from upstream.
+> 20 custom (`skills/`) + 7 external (`external/`). External skills auto-sync daily from upstream.
 
 ### Custom (`skills/`)
 
@@ -41,24 +41,14 @@ Centralized management of Claude Code Skills -- custom tech-stack standards + cu
 
 | Skill | Description | Source |
 |-------|-------------|--------|
-| **react-best-practices** | React / Next.js performance optimization | vercel-labs/agent-skills |
 | **vercel-optimize** | Vercel cost and performance audit (driven by production metrics) | vercel-labs/agent-skills |
-| **deploy-to-vercel** | Deploy apps to Vercel | vercel-labs/agent-skills |
 | **agent-browser** | Browser automation CLI (200+ commands) | vercel-labs/agent-browser |
-| **mcp-builder** | Build high-quality MCP servers | anthropics/skills |
-| **skill-creator** | Create / improve / evaluate skills | anthropics/skills |
-| **claude-api** | Claude API usage guide | anthropics/skills |
 
 ### UI/UX & Design
 
 | Skill | Description | Source |
 |-------|-------------|--------|
 | **frontend-design** | Anti-generic-AI frontend design | anthropics/skills |
-| **canvas-design** | PNG / PDF visual art via design philosophy | anthropics/skills |
-| **brand-guidelines** | Apply Anthropic brand colors and typography | anthropics/skills |
-| **theme-factory** | Style artifacts with themes (10 presets) | anthropics/skills |
-| **web-artifacts-builder** | Build multi-component claude.ai HTML artifacts | anthropics/skills |
-| **algorithmic-art** | Algorithmic art with p5.js | anthropics/skills |
 
 ### Testing
 
@@ -70,36 +60,9 @@ Centralized management of Claude Code Skills -- custom tech-stack standards + cu
 
 | Skill | Description | Source |
 |-------|-------------|--------|
-| **sentry-security-review** | Sentry-convention commits + security review | getsentry/skills |
 | **cloudflare-security-audit** | Multi-agent orchestrated penetration audit (recon / attack classes / validated reporting) | cloudflare/security-audit-skill |
-
-### Document Processing
-
-| Skill | Description | Source |
-|-------|-------------|--------|
-| **docx** | Create / read / edit Word docs | anthropics/skills |
-| **pdf** | Process PDFs (read / merge / extract) | anthropics/skills |
-| **pptx** | Create / edit presentations | anthropics/skills |
-| **xlsx** | Create / edit spreadsheets | anthropics/skills |
-
-### Writing & Content
-
-| Skill | Description | Source |
-|-------|-------------|--------|
-| **doc-coauthoring** | Structured doc co-authoring workflow | anthropics/skills |
-| **internal-comms** | Internal comms (status reports / leadership updates) | anthropics/skills |
-
-### Video / Animation
-
-| Skill | Description | Source |
-|-------|-------------|--------|
-| **slack-gif-creator** | Slack-optimized animated GIFs | anthropics/skills |
-
-### Database
-
-| Skill | Description | Source |
-|-------|-------------|--------|
-| **neon-skills** | Neon serverless driver config (6 sub-skills) | neondatabase/ai-rules |
+| **gha-security-review** | GitHub Actions workflow security review (pwn requests / expression injection / credential theft) | getsentry/skills |
+| **secret-serialization** | Find secrets leaking through serialization, logs and error reports (Python / JS / TS) | getsentry/skills |
 
 ## pi.dev Config (`pi-agent/`)
 
@@ -152,9 +115,8 @@ SeiKai Kyo
 
 External skills come from open-source communities, licensed per source. Main sources:
 
-- [Anthropic](https://github.com/anthropics/skills) -- official skills (document processing / design / mcp-builder, etc.)
-- [Vercel Labs](https://github.com/vercel-labs) -- react-best-practices, agent-browser, deploy-to-vercel, vercel-optimize
-- [Neon](https://github.com/neondatabase) -- neon-skills
+- [Anthropic](https://github.com/anthropics/skills) -- frontend-design, webapp-testing
+- [Vercel Labs](https://github.com/vercel-labs) -- agent-browser, vercel-optimize
 - [Cloudflare](https://github.com/cloudflare/security-audit-skill) -- cloudflare-security-audit
-- [Sentry](https://github.com/getsentry/skills) -- sentry-security-review
+- [Sentry](https://github.com/getsentry/skills) -- gha-security-review, secret-serialization
 - Custom skills adapted or vendored from: nextlevelbuilder/ui-ux-pro-max-skill (MIT), everything-claude-code (MIT), tGD (Apache-2.0)
