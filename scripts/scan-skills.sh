@@ -20,6 +20,9 @@ REPO_DIR="$(dirname "$SCRIPT_DIR")"
 EXTERNAL_DIR="$REPO_DIR/external"
 # 排程在暫存工作目錄執行時，報告、基準與告警紀錄用主目錄那一份（DASH_SKILLS_REPORT_DIR）
 REPORT_DIR="${DASH_SKILLS_REPORT_DIR:-$REPO_DIR/security-reports}"
+# skillspector 也拒絕寫到路徑經過符號連結的輸出目錄（rc=2、不產報告）。排程從
+# ~/Documents/github（~/github 的符號連結）啟動，報告目錄同樣要換成實體路徑。
+REPORT_DIR="$(mkdir -p "$REPORT_DIR" && cd "$REPORT_DIR" && pwd -P)"
 FINDINGS_LOG="$REPORT_DIR/findings.log"
 SCAN_TIMEOUT="${SCAN_SKILLS_TIMEOUT:-240}"   # 每目錄逾時秒數，補掃大目錄時可環境變數拉長
 # SkillSpector 2.13 起整體時間上限可用環境變數調（預設 60 秒）。設成比外層逾時短，
