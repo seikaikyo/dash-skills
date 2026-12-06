@@ -225,6 +225,7 @@ npm update
 | trivy binary | v0.69.4（2026-03-19 約 3 小時，含 GitHub release、GHCR、ECR、deb/rpm、get.trivy.dev） | 同上 |
 | `aquasec/trivy` Docker Hub 映像 | v0.69.5、v0.69.6（2026-03-22 15:43 至 03-23 ~01:40 UTC） | 同上 |
 | `litellm`（PyPI） | 1.82.7、1.82.8（2026-03-24 約 40 分鐘） | [BerriAI/litellm#24518](https://github.com/BerriAI/litellm/issues/24518) |
+| `zod`（npm，repo colinhacks/zod） | 只影響 GitHub main：2026-09-21 起 6 個以外洩 git 憑證推入的惡意 commit（`d821685` 在 `preinstall` 掛載入器、`84f79a7` 移除 npm 發佈審核關卡），同日以 [#6620](https://github.com/colinhacks/zod/pull/6620) 還原，2026-10 起從 main 歷史移除。**未發布到套件庫**：npm 4.6.5（09-13）之後下一版是 4.6.6（10-11），從 npm 安裝的版本皆不受影響；只有當天從 git main 安裝或建置的才要處理 | [v4.6.6 release notes](https://github.com/colinhacks/zod/releases/tag/v4.6.6)、[community discussion #208477](https://github.com/orgs/community/discussions/208477) |
 
 **pin 了也要看版本**：trivy-action 的 tag v0.35.0 / v0.36.0 預設安裝 trivy v0.69.3 / v0.70.0，
 早於 CVE-2026-54448、CVE-2026-55092、CVE-2026-63328 的修補（0.71.0–0.72.0），內部也還用 setup-trivy v0.2.6。
