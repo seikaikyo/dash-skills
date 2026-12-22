@@ -17,6 +17,8 @@
 2. 本機有還沒推的 commit 時，當天沒有新變更也會再推一次。
 3. `GITGUARDIAN_API_KEY` 在開頭存成腳本內的變數並從環境移除，抓上游與掃描外部內容的子程式不再繼承。
 
+4. 自動提交只含 `external/`。以前會把 `skills/`、`scripts/`、`openspec/`、`pi-agent/` 沒提交的改動一起推上公開 repo；現在留在本機，紀錄會寫還有幾個沒提交。rebase 加 `--autostash`，本機有沒提交的改動時也能接上遠端。
+
 ## 影響範圍
 
 只有每日同步的提交與推送步驟。同步、遮蔽、閘門的流程與判斷不變。
@@ -28,4 +30,5 @@
 ## 測試計畫
 
 1. `scripts/tests/test_gate.py`、`scripts/tests/test_sync_hardening.py` 全數通過。
-2. 在落後遠端、又有未推 commit 的實際狀態下由排程跑一次，確認先 rebase 再推送成功。
+2. 新增 `AutoUpdatePushTest`：落後遠端且有半成品時只推 `external/`、本機半成品不變；沒有新變更時補推留下的 commit。
+3. 在落後遠端、又有未推 commit 的實際狀態下由排程跑一次，確認先 rebase 再推送成功。

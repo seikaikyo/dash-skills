@@ -401,6 +401,65 @@ class AutoUpdateStagingTest(AutoUpdateBase):
         self.assert_main_untouched(proc)
 
 
+class AutoUpdatePushTest(AutoUpdateBase):
+    """公開 repo：自動提交只含 external/，自建檔案沒提交過就不會被推出去。"""
+    GATE = PASSING_GATE
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", "-C", cwd or self.repo, *args], env=self.env,
+                              check=True, capture_output=True, text=True).stdout
+
+    def write(self, rel, text, cwd=None):
+        with open(os.path.join(cwd or self.repo, rel), "w") as f:
+            f.write(text)
+
+    def setUp(self):
+        super().setUp()
+        self.git("branch", "-M", "main")
+        self.origin = os.path.join(self.home, "origin.git")
+        self.git("init", "-q", "--bare", "-b", "main", self.origin)
+        self.git("remote", "add", "origin", self.origin)
+        self.git("push", "-qu", "origin", "main")
+
+    def test_uncommitted_own_files_stay_local_even_when_behind(self):
+        other = os.path.join(self.home, "other")
+        self.git("clone", "-q", self.origin, other)
+        self.write("README.md", "changed upstream\n", other)
+        self.git("commit", "-qam", "upstream", cwd=other)
+        self.git("push", "-q", cwd=other)
+        self.write("skills/s/SKILL.md", "half done\n")
+        self.write("skills/s/draft.md", "untracked\n")
+        self.write("openspec/a.md", "staged\n")
+        self.git("add", "openspec/a.md")
+
+        proc = self.run_auto()
+
+        self.assertIn("已推送到 GitHub", proc.stdout)
+        self.assertEqual(self.git("show", "main:external/demo/SKILL.md", cwd=self.origin), "# demo\nchanged\n")
+        self.assertEqual(self.git("show", "main:README.md", cwd=self.origin), "changed upstream\n")
+        self.assertEqual(self.git("show", "main:skills/s/SKILL.md", cwd=self.origin), "s\n")
+        self.assertEqual(self.git("show", "main:openspec/a.md", cwd=self.origin), "a\n")
+        self.assertNotIn("draft.md", self.git("ls-tree", "-r", "--name-only", "main", cwd=self.origin))
+        # 本機的半成品原封不動
+        self.assertEqual(self.main_file("skills/s/SKILL.md"), "half done\n")
+        self.assertEqual(self.main_file("skills/s/draft.md"), "untracked\n")
+        self.assertEqual(self.main_file("openspec/a.md"), "staged\n")
+        self.assertIn("自建檔案還沒提交", proc.stdout)
+
+    def test_leftover_commit_is_pushed_without_new_changes(self):
+        self.run_auto()
+        self.git("push", "-q", "--force", "origin", "HEAD~1:main")
+        self.git("fetch", "-q")
+        os.remove(os.path.join(self.repo, ".last-update"))
+        self.write("scripts/update-external.sh", "#!/bin/bash\n: > .last-sync-failures\n")
+        self.git("commit", "-qam", "no upstream changes")
+
+        proc = self.run_auto()
+
+        self.assertIn("已推送到 GitHub", proc.stdout)
+        self.assertEqual(self.git("rev-parse", "main", cwd=self.origin).strip(), self.head())
+
+
 MOVING_HEAD_GATE = PASSING_GATE + '''import subprocess
 subprocess.run(["git", "-C", os.path.join(os.environ["HOME"], "Documents/github/dash-skills"),
                 "commit", "-q", "--allow-empty", "-m", "made during the run"], check=True)

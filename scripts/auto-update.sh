@@ -246,16 +246,16 @@ fi
 
 # 檢查是否有變更；之前推送失敗留在本機的 commit 也要再推
 unpushed=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
-if [ -n "$(git status --porcelain)" ] || [ "$unpushed" -gt 0 ]; then
+if [ -n "$(git status --porcelain -- external)" ] || [ "$unpushed" -gt 0 ]; then
     # [4/5] 提交 + 推送
-    # 指名 stage（2026-07-25）：本 repo 為 public，git add -A 與 redact_secrets
-    # 之間存在 race condition，腳本開頭註解已載明風險。git add <path> 涵蓋新增/修改/刪除。
-    git add external openspec pi-agent scripts skills *.md 2>/dev/null || true
-    if git diff --cached --quiet && [ "$unpushed" -eq 0 ]; then
+    # 只提交 external/（2026-12-22）：本 repo 為 public，以前連 skills/、scripts/ 一起加，
+    # 自建 skill 改到一半也會在早上 6 點被推上去。自建的要人提交過才推。
+    git add external
+    if git diff --cached --quiet -- external && [ "$unpushed" -eq 0 ]; then
         echo "[dash-skills] [4/5] 無實質差異，跳過推送"
     else
         echo "[dash-skills] [4/5] 提交並推送..."
-        if ! git diff --cached --quiet && ! git commit -m "chore: daily external skills sync ($TODAY)" > /dev/null 2>&1; then
+        if ! git diff --cached --quiet -- external && ! git commit -m "chore: daily external skills sync ($TODAY)" -- external > /dev/null 2>&1; then
             echo "[dash-skills]   commit 失敗，跳過推送"
             commit_ok=0
         else
@@ -270,7 +270,7 @@ if [ -n "$(git status --porcelain)" ] || [ "$unpushed" -gt 0 ]; then
             git fetch -q origin main 2>/dev/null
             if [ "$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)" -gt 0 ]; then
                 echo "[dash-skills]   遠端有新 commit，先 rebase"
-                if ! git rebase -q origin/main > /dev/null 2>&1; then
+                if ! git rebase -q --autostash origin/main > /dev/null 2>&1; then
                     git rebase --abort > /dev/null 2>&1
                     echo "[dash-skills]   rebase 有衝突，已 abort，請手動處理"
                 fi
@@ -283,7 +283,7 @@ if [ -n "$(git status --porcelain)" ] || [ "$unpushed" -gt 0 ]; then
             # non-fast-forward 每天靜默失敗，兩個 sync commit 卡了 9 天沒上去。
             if [ $push_exit -ne 0 ] && echo "$push_output" | grep -qE "fetch first|non-fast-forward|tip of your current branch is behind"; then
                 echo "[dash-skills]   遠端有新 commit，先 rebase 再推"
-                if git pull --rebase origin main > /dev/null 2>&1; then
+                if git pull --rebase --autostash origin main > /dev/null 2>&1; then
                     push_output=$(git push 2>&1)
                     push_exit=$?
                 else
@@ -317,6 +317,8 @@ if [ -n "$(git status --porcelain)" ] || [ "$unpushed" -gt 0 ]; then
 else
     echo "[dash-skills] [4/5] 無變更，跳過推送"
 fi
+own_changes=$(git status --porcelain | wc -l | tr -d ' ')
+[ "$own_changes" -gt 0 ] && echo "[dash-skills]   $own_changes 個自建檔案還沒提交，沒有推送"
 
 # [5/5] claude-config 備份
 CLAUDE_CONFIG_DIR="$HOME/Documents/github/claude-config"
