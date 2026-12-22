@@ -13,6 +13,9 @@
 
 SKILL_DIR="$HOME/Documents/github/dash-skills"
 LAST_UPDATE_FILE="$SKILL_DIR/.last-update"
+# 金鑰只給最後查 GitGuardian 用，不讓抓上游、掃描外部內容的子程式繼承
+GG_KEY="$GITGUARDIAN_API_KEY"
+unset GITGUARDIAN_API_KEY
 TODAY=$(date +%Y-%m-%d)
 
 # 檢查今天是否已更新
@@ -241,17 +244,18 @@ if ! stray_links=$(python3 ./scripts/gate-external.py --stray-links 2>&1); then
     exit 1
 fi
 
-# 檢查是否有變更
-if [ -n "$(git status --porcelain)" ]; then
+# 檢查是否有變更；之前推送失敗留在本機的 commit 也要再推
+unpushed=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
+if [ -n "$(git status --porcelain)" ] || [ "$unpushed" -gt 0 ]; then
     # [4/5] 提交 + 推送
     # 指名 stage（2026-07-25）：本 repo 為 public，git add -A 與 redact_secrets
     # 之間存在 race condition，腳本開頭註解已載明風險。git add <path> 涵蓋新增/修改/刪除。
     git add external openspec pi-agent scripts skills *.md 2>/dev/null || true
-    if git diff --cached --quiet; then
+    if git diff --cached --quiet && [ "$unpushed" -eq 0 ]; then
         echo "[dash-skills] [4/5] 無實質差異，跳過推送"
     else
         echo "[dash-skills] [4/5] 提交並推送..."
-        if ! git commit -m "chore: daily external skills sync ($TODAY)" > /dev/null 2>&1; then
+        if ! git diff --cached --quiet && ! git commit -m "chore: daily external skills sync ($TODAY)" > /dev/null 2>&1; then
             echo "[dash-skills]   commit 失敗，跳過推送"
             commit_ok=0
         else
@@ -261,6 +265,16 @@ if [ -n "$(git status --porcelain)" ]; then
         push_output=""
         push_exit=1
         if [ "$commit_ok" -eq 1 ]; then
+            # 推送前先接上遠端的新 commit。落後時本機的推送前檢查會把遠端改過的檔案也算成
+            # 這次的變更，2026-12-22 因此被別人改的檔案擋下，下面的補救只認 non-fast-forward 所以沒接手。
+            git fetch -q origin main 2>/dev/null
+            if [ "$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)" -gt 0 ]; then
+                echo "[dash-skills]   遠端有新 commit，先 rebase"
+                if ! git rebase -q origin/main > /dev/null 2>&1; then
+                    git rebase --abort > /dev/null 2>&1
+                    echo "[dash-skills]   rebase 有衝突，已 abort，請手動處理"
+                fi
+            fi
             push_output=$(git push 2>&1)
             push_exit=$?
 
@@ -283,10 +297,10 @@ if [ -n "$(git status --porcelain)" ]; then
             echo "[dash-skills]   已推送到 GitHub"
 
             # Push 後自動檢查 GitGuardian（3 秒後查，等 webhook 處理）
-            if [ -n "$GITGUARDIAN_API_KEY" ]; then
+            if [ -n "$GG_KEY" ]; then
                 sleep 3
                 gg_count=$(curl -s "https://api.gitguardian.com/v1/incidents/secrets?status=TRIGGERED&per_page=1" \
-                  -H "Authorization: Token $GITGUARDIAN_API_KEY" 2>/dev/null | \
+                  -H "Authorization: Token $GG_KEY" 2>/dev/null | \
                   python3 -c "import sys,json; print(len(json.load(sys.stdin)))" 2>/dev/null)
                 if [ -n "$gg_count" ] && [ "$gg_count" -gt 0 ] 2>/dev/null; then
                     echo "[dash-skills]   GitGuardian: $gg_count 個新 incident，需處理"
