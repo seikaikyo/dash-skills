@@ -24,7 +24,7 @@ updated: 2026-11-15
 | 機密 | gitleaks | 完整 git 歷史逐 blob | `gitleaks git <dir> --report-path <out>.json` |
 | SAST | semgrep | 危險 API 用法、OWASP 規則集 | `semgrep --config=p/owasp-top-ten <dir>` |
 
-安裝：`brew install osv-scanner semgrep gitleaks`、`pip install pip-audit`。
+安裝：`brew install osv-scanner semgrep gitleaks`、`uv pip install pip-audit`。
 
 Go 專案另可加 `govulncheck ./...`（比 osv-scanner 精確，只報實際可達的呼叫路徑）。
 
