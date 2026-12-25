@@ -227,6 +227,7 @@ npm update
 | `litellm`（PyPI） | 1.82.7、1.82.8（2026-03-24 約 40 分鐘） | [BerriAI/litellm#24518](https://github.com/BerriAI/litellm/issues/24518) |
 | `zod`（npm，repo colinhacks/zod） | 只影響 GitHub main：2026-09-21 起 6 個以外洩 git 憑證推入的惡意 commit（`d821685` 在 `preinstall` 掛載入器、`84f79a7` 移除 npm 發佈審核關卡），同日以 [#6620](https://github.com/colinhacks/zod/pull/6620) 還原，2026-10 起從 main 歷史移除。**未發布到套件庫**：npm 4.6.5（09-13）之後下一版是 4.6.6（10-11），從 npm 安裝的版本皆不受影響；只有當天從 git main 安裝或建置的才要處理 | [v4.6.6 release notes](https://github.com/colinhacks/zod/releases/tag/v4.6.6)、[community discussion #208477](https://github.com/orgs/community/discussions/208477) |
 | `pymilvus`（PyPI） | 3.0.6（2026-12-22 07:24 至 08:02 前 UTC），另 TestPyPI 3.1.0rc122（同日 07:07 起）：CI 帳號 `sre-ci-robot` 遭盜用發版，`import pymilvus` 時就執行竊密程式。維護者說明程式有錯、資料未送出，仍應輪替該主機或 pipeline 可存取的憑證；改用 ≥3.0.7 並重產 lockfile，鏡像站可能還留有 3.0.6 | [v3.0.7 說明](https://github.com/milvus-io/pymilvus/releases/tag/v3.0.7)、[GHSA-3qrm-jmpj-x547](https://github.com/advisories/GHSA-3qrm-jmpj-x547) |
+| `adalflow`（PyPI） | 1.1.5–1.1.13（2026-12-24 21:48 UTC 起，同日 PyPI 隔離整個專案），`import` 時即執行竊密與遠端指令程式，並以 `.pth`、cron、systemd 常駐；同批惡意套件 `adalflow-runtime`、`adalflow-common`。1.1.4 為最後一個已知乾淨版本；只移除套件清不掉常駐程式，裝過的主機要重建並輪替憑證 | [GHSA-6vh8-p8w5-5x5q](https://github.com/advisories/GHSA-6vh8-p8w5-5x5q)、[AdalFlow#532](https://github.com/SylphAI-Inc/AdalFlow/issues/532)（StepSecurity 通報） |
 
 **pin 了也要看版本**：trivy-action 的 tag v0.35.0 / v0.36.0 預設安裝 trivy v0.69.3 / v0.70.0，
 早於 CVE-2026-54448、CVE-2026-55092、CVE-2026-63328 的修補（0.71.0–0.72.0），內部也還用 setup-trivy v0.2.6。
