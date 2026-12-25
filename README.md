@@ -10,7 +10,7 @@
 
 ## 包含的 Skills
 
-> 自建 20 個 (`skills/`) + 外部收錄 7 個 (`external/`)。外部 skill 每日從上游自動同步。
+> 自建 20 個 (`skills/`) + 外部收錄 7 個 (`external/`)。外部 skill 每日從上游自動同步，`cloudflare-security-audit` 固定版本，審過才升級。
 
 ### 自建 Skills (`skills/`)
 

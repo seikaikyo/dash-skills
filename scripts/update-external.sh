@@ -167,17 +167,23 @@ update_vercel_optimize() {
 
 
 # 函數：更新 cloudflare-security-audit (Cloudflare 多 agent 編排式滲透審計)
+# 固定在已通過閘門的 commit，不跟上游最新版：上游改版頻繁，掃描器又無法完整檢查部分檔案，
+# 人工接受是綁檔案內容的，跟著最新版走等於每次改版都要重審。
+# 要升級：先看過上游差異，再改 ref，之後照常經過閘門。
 update_cloudflare_security_audit() {
     local skill_dir="$EXTERNAL_DIR/cloudflare-security-audit"
     local temp_dir=$(mktemp -d)
     local repo="cloudflare/security-audit-skill"
+    local ref="ff8913ca900023b4b50b7d0db54fb9c321d7d29f"  # 2026-12-17
 
     echo "更新: cloudflare-security-audit (多 agent 編排式滲透審計)"
-    echo "  來源: https://github.com/$repo"
+    echo "  來源: https://github.com/${repo}（固定在 ${ref:0:7}）"
 
     cd "$temp_dir"
-    if ! git clone --depth 1 "https://github.com/$repo.git" repo 2>/dev/null; then
-        echo "  狀態: 跳過（repo 不可用）"
+    if ! { git init -q repo &&
+           git -C repo fetch -q --depth 1 "https://github.com/$repo.git" "$ref" &&
+           git -C repo checkout -q FETCH_HEAD; } 2>/dev/null; then
+        echo "  狀態: 跳過（repo 或固定的 commit 不可用）"
         rm -rf "$temp_dir"
         return 0
     fi
