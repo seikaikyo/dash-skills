@@ -59,7 +59,7 @@ reviewer 需要 artifact 跟 contract，不需要你的心路歷程：
 
 ### Step 3 DOUBT：派新鮮 context reviewer
 
-用 Agent tool 派一個新鮮 subagent（sora），prompt 必須是對抗式，措辭決定答案：
+用 Agent tool 派一個新鮮 subagent（Fable 子代理，只給 artifact，不給主對話的結論），prompt 必須是對抗式，措辭決定答案：
 
 ```
 對抗審查。找出這個 artifact 的問題。假設作者過度自信。找：
