@@ -127,9 +127,14 @@ class GateFailureTest(GateTest):
 
 
 FAKE_GIT = r'''#!/bin/bash
-# clone：把 $FAKE_UPSTREAM 原樣（連結保持連結）複製成最後一個參數的目錄；其他子指令不做事
+# clone：把 $FAKE_UPSTREAM 原樣（連結保持連結）複製成最後一個參數的目錄；
+# git -C <目錄> fetch：複製進該目錄，並記下最後一個參數（要抓的 commit）；其他子指令不做事
 if [ "$1" = "clone" ]; then
     cp -RP "$FAKE_UPSTREAM" "${@: -1}"
+elif [ "$1" = "-C" ] && [ "$3" = "fetch" ]; then
+    echo "${@: -1}" > "$FAKE_TMP/fetched-ref"
+    [ -z "$FAKE_FETCH_FAIL" ] || exit 1
+    cp -RP "$FAKE_UPSTREAM" "$2"
 fi
 exit 0
 '''
@@ -235,6 +240,24 @@ class SyncCopyTest(unittest.TestCase):
         with open(self.collection("cloudflare-security-audit", "SKILL.md")) as f:
             self.assertIn("name: cloudflare-security-audit", f.read())
         self.assertTrue(os.path.isfile(self.collection("cloudflare-security-audit", "LICENSE")))
+
+    def test_cloudflare_audit_fetches_pinned_commit(self):
+        self.put("skills/security-audit/SKILL.md", "---\nname: security-audit\n---\n")
+        self.sync("cloudflare-security-audit")
+        with open(os.path.join(self.root, "fetched-ref")) as f:
+            self.assertRegex(f.read().strip(), r"^[0-9a-f]{40}$")
+
+    def test_cloudflare_audit_keeps_copy_when_pinned_commit_is_missing(self):
+        self.put("skills/security-audit/SKILL.md", "new\n")
+        existing = self.collection("cloudflare-security-audit", "SKILL.md")
+        os.makedirs(os.path.dirname(existing))
+        with open(existing, "w") as f:
+            f.write("reviewed\n")
+        self.env["FAKE_FETCH_FAIL"] = "1"
+        out = self.sync("cloudflare-security-audit")
+        self.assertIn("狀態: 跳過", out)
+        with open(existing) as f:
+            self.assertEqual(f.read(), "reviewed\n")
 
     def test_sentry_skills_sync_as_separate_dirs(self):
         self.put("skills/gha-security-review/SKILL.md", "---\nname: gha-security-review\n---\n")

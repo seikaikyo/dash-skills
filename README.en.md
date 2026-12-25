@@ -10,7 +10,7 @@ Centralized management of Claude Code Skills -- custom tech-stack standards + cu
 
 ## Included Skills
 
-> 20 custom (`skills/`) + 7 external (`external/`). External skills auto-sync daily from upstream.
+> 20 custom (`skills/`) + 7 external (`external/`). External skills auto-sync daily from upstream; `cloudflare-security-audit` is pinned and only upgraded after review.
 
 ### Custom (`skills/`)
 
