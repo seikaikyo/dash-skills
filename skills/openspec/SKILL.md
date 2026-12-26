@@ -30,7 +30,7 @@ OpenSpec 是一個規格驅動開發 (Spec-Driven Development, SDD) 框架，讓
 | `dash spec view .` | 互動式儀表板 |
 | `dash spec show . <name>` | 顯示變更詳情 |
 | `dash spec validate . <name>` | 驗證規格格式 |
-| `dash spec archive . <name>` | 歸檔完成的變更 |
+| `dash spec archive . <name>` | 歸檔資料夾格式的變更（單檔提案用 `git mv` 到 `openspec/archive/`） |
 | `dash spec status .` | 快速狀態總覽 |
 
 ### OpenSpec 原生指令
@@ -60,7 +60,7 @@ OpenSpec 是一個規格驅動開發 (Spec-Driven Development, SDD) 框架，讓
    └── 確認實作符合規格
 
 5. ARCHIVE (歸檔)
-   └── 完成後歸檔變更 → dash spec archive . change-name
+   └── 完成後歸檔變更 → git mv openspec/changes/change-name.md openspec/archive/，status 改 completed
 ```
 
 ## File Structure
@@ -110,10 +110,9 @@ created: 2026-01-17
 ```markdown
 ---
 title: 新增登入功能
-type: feature
+type: feat
+session: <負責對話 session_id 前 8 碼>
 status: in-progress
-spec: auth
-created: 2026-01-17
 ---
 
 # 新增登入功能
@@ -124,6 +123,9 @@ created: 2026-01-17
 ## 影響範圍
 - `src/auth/` 目錄
 - `src/api/routes/auth.ts`
+
+## UI規格
+登入表單的欄位、狀態（載入、錯誤、成功）與三種寬度的版面；沒有畫面改動就寫「無」。
 
 ## 測試計畫
 1. 單元測試: 登入邏輯
@@ -216,7 +218,7 @@ status: active
 ```
 
 ### 過期變更警告
-使用 `dash spec archive . <name>` 歸檔已完成的變更。
+單檔提案用 `git mv openspec/changes/<name>.md openspec/archive/` 歸檔並把 status 改 completed；資料夾格式的提案才用 `dash spec archive . <name>`。
 
 ## Related Resources
 

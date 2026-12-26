@@ -1,6 +1,6 @@
 ---
 name: web-design-guidelines
-description: 逐檔審查前端 UI 程式碼（Vue / Nuxt / Angular 的 template、樣式、互動邏輯），對照一份固定的介面規則找出無障礙、鍵盤操作、表單、動畫、效能與狀態處理的問題，以 file:line 列出。被要求「review UI」、「檢查無障礙」、「審查 UX」、「看這個元件有沒有問題」時使用。
+description: 逐檔審查前端 UI 程式碼（React / Next.js 的 tsx，以及既有 Vue / Nuxt / Angular 的 template、樣式、互動邏輯），對照一份固定的介面規則找出無障礙、鍵盤操作、表單、動畫、效能與狀態處理的問題，以 file:line 列出。被要求「review UI」、「檢查無障礙」、「審查 UX」、「看這個元件有沒有問題」時使用。
 argument-hint: <檔案或 glob>
 source: 自建（2026-11-10 取代 vercel-labs 的同名 skill，該版本每次執行都從網路抓規則）
 updated: 2026-11-10
@@ -38,7 +38,7 @@ updated: 2026-11-10
 | K3 | E | 不可移除焦點外框而沒有替代樣式（`outline: none` / `outline: 0`）。自訂樣式用 `:focus-visible` |
 | K4 | E | 只有圖示的按鈕要有 `aria-label`；圖示本身加 `aria-hidden="true"` |
 | K5 | E | 手刻的對話框、抽屜、下拉選單：開啟時焦點移入、`Esc` 可關閉、關閉後焦點回到觸發元素、背景不可被 Tab 到 |
-| K6 | W | 觸控目標至少 24×24 CSS px，行動版主要操作建議 44×44。圖示太小就加 padding，不是放大圖示 |
+| K6 | W | 觸控目標至少 28×28 CSS px（WCAG 2.2 AA 的下限是 24×24），行動版主要操作建議 44×44。圖示太小就加 padding，不是放大圖示 |
 | K7 | W | 不以 hover 作為唯一的顯示方式（觸控與鍵盤沒有 hover）。hover 才出現的操作要有 focus 或常駐的替代 |
 | K8 | E | viewport 不可設 `user-scalable=no` 或 `maximum-scale=1` |
 | K9 | W | 刪除等破壞性操作要有確認或可復原，確認框的預設焦點不放在破壞性按鈕上 |

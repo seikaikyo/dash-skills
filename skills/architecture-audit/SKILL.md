@@ -35,7 +35,8 @@ ls -R src/ | head -100
 ls -R *.py **/*.py | head -100
 
 # 路由數量
-grep -c "path:" src/router/index.ts 2>/dev/null || true
+# Next.js App Router：一個 page.tsx 一條路由（專案沒有 src/ 就改查 app/）
+find src/app -name 'page.tsx' 2>/dev/null | wc -l
 ```
 
 ### Step 3: 比對差異
@@ -59,8 +60,8 @@ grep -c "path:" src/router/index.ts 2>/dev/null || true
 日期: {date}
 
 差異:
-+ src/views/NewPage.vue (未記錄)
-- src/views/OldPage.vue (已刪除)
++ src/app/new-page/page.tsx (未記錄)
+- src/app/old-page/page.tsx (已刪除)
 ~ 路由數量: 文件記 22, 實際 25
 
 建議更新:

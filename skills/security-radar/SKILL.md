@@ -1,6 +1,6 @@
 ---
 name: security-radar
-description: 資安套件情報雷達。每日掃描並精選「有效、熱門、自身安全」的資安套件/工具，聚焦 Nuxt 3 / Vue 3 / TypeScript（npm）、Go、Python (FastAPI) 技術棧，以及 AI agent / LLM 應用安全（OWASP Agentic 2026、LLM Top 10 2026）。查詢已收錄套件的評估結論、安全狀態與選型建議時使用。
+description: 資安套件情報雷達。每日掃描並精選「有效、熱門、自身安全」的資安套件/工具，聚焦 Next.js / React / TypeScript（npm，含既有 Nuxt 3 站）、Go、Python (FastAPI) 技術棧，以及 AI agent / LLM 應用安全（OWASP Agentic 2026、LLM Top 10 2026）。查詢已收錄套件的評估結論、安全狀態與選型建議時使用。
 updated: 2026-09-23
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-09-23
 ## 用途
 
 每日自動掃描資安生態，把通過查證的套件/工具沉澱到 `packages.md`，
-作為技術棧（Nuxt 3 / Vue 3 / TypeScript、Go、Python FastAPI、Neon PostgreSQL、
+作為技術棧（Next.js / React / TypeScript（含既有 Nuxt 3 站）、Go、Python FastAPI、Neon PostgreSQL、
 Vercel / Render、Logto JWT/JWKS）的資安選型依據。
 
 ## 評估標準（三維度，逐項查證）
